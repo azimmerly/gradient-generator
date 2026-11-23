@@ -10,6 +10,7 @@ import type {
   GradientType,
   RadialPosition,
 } from "@/types";
+import { isValidPosition } from "@/utils/isValidPosition";
 
 export const serializeGradient = (state: GradientState) => {
   const params = new URLSearchParams({ type: state.type });
@@ -64,7 +65,7 @@ export const parseGradientUrl = (search: string) => {
     stops.length < 2 ||
     stops.length > MAX_STOPS ||
     stops.some((s) => !/^#[0-9a-fA-F]{6}$/.test(s.color)) ||
-    stops.some((s) => isNaN(s.position) || s.position < 0 || s.position > 100)
+    stops.some((s) => !isValidPosition(s.position))
   ) {
     return null;
   }

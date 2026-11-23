@@ -62,6 +62,20 @@ describe("gradient store", () => {
         position: 55,
       });
     });
+
+    it("ignores positions outside 0 to 100", () => {
+      getState().updateStop("2", { position: 101 });
+      getState().updateStop("2", { position: -1 });
+      getState().updateStop("2", { position: NaN });
+
+      expect(getState().stops[1].position).toBe(40);
+    });
+
+    it("ignores the whole update when the position is invalid", () => {
+      getState().updateStop("2", { color: "#123456", position: 101 });
+
+      expect(getState().stops[1]).toEqual(baseState.stops[1]);
+    });
   });
 
   describe("addStop", () => {

@@ -35,11 +35,7 @@ export const ColorStop = ({ stop }: ColorStopProps) => {
   } = useSortable({ id: stop.id });
 
   const handleUpdatePosition = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const num = Number(e.target.value);
-    if (isNaN(num) || num < 0 || num > 100) {
-      return;
-    }
-    updateStop(stop.id, { position: num });
+    updateStop(stop.id, { position: Number(e.target.value) });
   };
 
   const handleUpdateColor = (color: string) => {

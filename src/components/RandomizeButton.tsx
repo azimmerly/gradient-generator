@@ -3,10 +3,8 @@ import { useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 
 import diceImage from "@/assets/dice.png";
-import { DIRECTION_ANGLES, GRADIENT_TYPES, RADIAL_POSITIONS } from "@/consts";
 import { useGradientStore } from "@/stores/gradient";
-import { getRandomColor } from "@/utils/getRandomColor";
-import { pickRandom } from "@/utils/pickRandom";
+import { getRandomGradient } from "@/utils/getRandomGradient";
 
 export const RandomizeButton = () => {
   const [busy, setBusy] = useState(false);
@@ -17,20 +15,10 @@ export const RandomizeButton = () => {
     clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => setBusy(false), 400);
 
-    const numStops = pickRandom([2, 3, 4]);
-    const positions = [0, 40, 80, 100].slice(0, numStops);
-    const newStops = positions.map((position) => ({
-      id: crypto.randomUUID(),
-      color: getRandomColor(),
-      position,
-    }));
-
+    const gradient = getRandomGradient();
     useGradientStore.setState({
-      type: pickRandom(GRADIENT_TYPES),
-      directionAngle: pickRandom(DIRECTION_ANGLES),
-      radialPosition: pickRandom(RADIAL_POSITIONS),
-      stops: newStops,
-      selectedStop: newStops[0].id,
+      ...gradient,
+      selectedStop: gradient.stops[0].id,
     });
   };
 

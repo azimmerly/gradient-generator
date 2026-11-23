@@ -2,8 +2,9 @@ import { create } from "zustand";
 
 import { MAX_STOPS } from "@/consts";
 import type { ColorStop, GradientState } from "@/types";
+import { getInitialGradient } from "@/utils/getInitialGradient";
 import { getRandomColor } from "@/utils/getRandomColor";
-import { parseGradientUrl } from "@/utils/gradientUrl";
+import { isValidPosition } from "@/utils/isValidPosition";
 
 type GradientStore = GradientState & {
   selectedStop: string;
@@ -17,18 +18,7 @@ type GradientStore = GradientState & {
   reorderStops: (ids: string[]) => void;
 };
 
-const initialState: GradientState = parseGradientUrl(
-  window.location.search,
-) ?? {
-  type: "linear",
-  directionAngle: 135,
-  radialPosition: "center",
-  stops: [
-    { id: crypto.randomUUID(), color: "#2fb1bf", position: 0 },
-    { id: crypto.randomUUID(), color: "#eafbca", position: 40 },
-    { id: crypto.randomUUID(), color: "#6082f8", position: 80 },
-  ],
-};
+const initialState = getInitialGradient(window.location.search);
 
 export const useGradientStore = create<GradientStore>((set) => ({
   ...initialState,
@@ -38,6 +28,10 @@ export const useGradientStore = create<GradientStore>((set) => ({
   setRadialPosition: (radialPosition) => set({ radialPosition }),
   setSelectedStop: (id) => set({ selectedStop: id }),
   updateStop: (id, partialStop) => {
+    const { position } = partialStop;
+    if (position !== undefined && !isValidPosition(position)) {
+      return;
+    }
     set((state) => ({
       stops: state.stops.map((stop) => {
         return stop.id === id ? { ...stop, ...partialStop } : stop;

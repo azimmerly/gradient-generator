@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  --font-heading: "Pacifico", cursive;
   --font-body: "Inter", sans-serif;
   --font-code: "Fira Code", monospace;
   --color-offwhite: #fcfdfe;
